@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getOpenAIClient } from '@/lib/openai';
+import { CHAT_MODEL_PARAMS, getOpenAIClient } from '@/lib/openai';
 import { buildSystemPrompt } from '@/prompts/systemPrompt';
 import { TOOLS, dispatchTool } from '@/lib/tools';
 import type { ChatRequest } from '@/types/chat';
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
 
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
       const res = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        ...CHAT_MODEL_PARAMS,
         stream: false,
         messages: [systemMsg, ...apiMessages, ...toolMessages],
         tools: TOOLS,
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     // MAX_TOOL_ROUNDS exceeded: final call without tools
     const finalRes = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      ...CHAT_MODEL_PARAMS,
       stream: false,
       messages: [systemMsg, ...apiMessages, ...toolMessages],
     });
