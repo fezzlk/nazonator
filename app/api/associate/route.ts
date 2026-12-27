@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getOpenAIClient } from '@/lib/openai';
+import { CHAT_MODEL_PARAMS, getOpenAIClient } from '@/lib/openai';
 import { MAX_CONTENT_LENGTH } from '@/hooks/useLearnings';
 
 const ASSOCIATE_PROMPT = `あなたは謎解きのパターンから関連パターンを派生・連想する専門家です。
@@ -38,9 +38,8 @@ export async function POST(req: NextRequest) {
 
     const client = getOpenAIClient(apiKey);
     const completion = await client.chat.completions.create({
-      model: 'gpt-4o-mini',
-      temperature: 0.5,
-      max_tokens: 300,
+      ...CHAT_MODEL_PARAMS,
+      max_completion_tokens: 300,
       stream: false,
       messages: [
         { role: 'system', content: ASSOCIATE_PROMPT },

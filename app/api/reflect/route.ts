@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getOpenAIClient } from '@/lib/openai';
+import { CHAT_MODEL_PARAMS, getOpenAIClient } from '@/lib/openai';
 import { MAX_CONTENT_LENGTH } from '@/hooks/useLearnings';
 
 const REFLECT_PROMPT = `あなたは謎解き会話から「解法のエッセンス」を抽出する専門家です。
@@ -49,9 +49,8 @@ export async function POST(req: NextRequest) {
 
     const client = getOpenAIClient(apiKey);
     const completion = await client.chat.completions.create({
-      model: 'gpt-4o-mini',
-      temperature: 0.2,
-      max_tokens: 300,
+      ...CHAT_MODEL_PARAMS,
+      max_completion_tokens: 300,
       stream: false,
       messages: [
         { role: 'system', content: REFLECT_PROMPT + existingSection },
